@@ -1,0 +1,16 @@
+global:
+  scrape_interval: 15s
+
+scrape_configs:
+  - job_name: chitra
+    static_configs:
+      - targets: ['chitra:8080']
+  - job_name: mudra-overlay
+    static_configs:
+      - targets: ['mudra-overlay:8081']
+  - job_name: mudra-transcode
+    static_configs:
+      - targets: ['mudra-transcode:8081']
+  - job_name: mudra-extract
+    static_configs:
+      - targets: ['mudra-extract:8081']
