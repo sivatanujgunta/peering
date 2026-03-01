@@ -1,5 +1,7 @@
 # Peering — Distributed Media Pipeline
 
+![Vasu UI Screenshot](docs/images/vasu_ui.png)
+
 A production-grade distributed media processing system built with Go, NATS JetStream, Redis, MinIO, and React. Supports subtitle overlay, video transcoding, and audio extraction with real-time SSE status streaming.
 
 ## Quick Start
