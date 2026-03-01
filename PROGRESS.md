@@ -6,7 +6,7 @@ Last updated: 2026-03-01
 
 ---
 
-## Status: 🟢 Backend Complete — Frontend Next
+## Status: 🟢 Phases 1-5 Complete — Documentation + E2E Next
 
 ---
 
@@ -39,6 +39,7 @@ Last updated: 2026-03-01
   - `cmd/mudra/main_test.go` — Added 4 lifecycle tests: TestProcessMessage_Success, TestProcessMessage_Idempotency_AlreadyCompleted, TestProcessMessage_ProcessorError_NAKs, TestProcessMessage_BadJSON_NAKs
   - `internal/api/handlers.go` — Removed unused output_key from NATS publish payload, modernized interface{} → any
   - `cmd/mudra/main.go` — Removed unused OutputKey field from jobMessage struct
+- [2026-03-01] **Vasu UI Spec (Phase 5 Prep)** — Trupeer.ai analysis + `docs/UI_SPEC.md` documented (Premium Soft-Tech aesthetics, Indigo accents, Marshmallow gradients)
 - [2026-03-01] **Phase 4: Mudra (Worker)** — All 3 processors + worker main:
   - `internal/processor/processor.go` — Processor interface, CommandRunner interface, Storage interface, FormatCodec map, NamedColorsBGR map, PositionAlignment map, OpacityToAlpha()
   - `internal/processor/runner.go` — ExecRunner (real os/exec implementation)
@@ -47,19 +48,23 @@ Last updated: 2026-03-01
   - `internal/processor/extract.go` — NewExtract(), Process() with format→codec mapping, lossless detection (no -b:a for flac/wav)
   - `internal/processor/upload.go` — uploadFile() shared helper
   - `cmd/mudra/main.go` — run() pattern, processor selector switch, heartbeat goroutine, in-progress ACK ticker, idempotency check, processMessage() with full lifecycle
+- [2026-03-01] **Phase 5: Frontend (Vasu)** — Full Vite+React+TS app, Tailwind v4, Framer Motion, lucide-react:
+  - `web/vite.config.ts` — Vite + Tailwind v4 plugin + API proxy to :8080
+  - `web/src/index.css` — Tailwind v4 @theme tokens: colors (#6366F1 primary, #22C55E success, #EF4444 error, #F8F9FC bg), soft shadows, pulse-glow/breathe keyframes
+  - `web/src/api/client.ts` — ApiClient class: submitJob(), getJob(), listJobs(), getDownloadUrl(), streamJob() SSE helper. Full types: Job, JobType, JobStatus, SubmitJobResponse, JobListResponse, OverlayOptions, TranscodeOptions, ExtractOptions
+  - `web/src/hooks/useJobSubmit.ts` — Submit mutation hook (idle/submitting/success/error states)
+  - `web/src/hooks/useJobStream.ts` — SSE EventSource hook with auto-cleanup + fallback fetch on disconnect
+  - `web/src/hooks/useJobList.ts` — 5s polling hook with loading/polling states
+  - `web/src/components/JobSubmitForm.tsx` — Drag-drop video upload, 3-card job type selector, conditional SRT upload for overlay, collapsible advanced options per type (OptionsFields), submit with loading spinner
+  - `web/src/components/JobStatus.tsx` — Glassmorphism live status card, animated icon transitions (spring), processing shimmer/spin, breathing pulse for queued, download button + "New Job" dismiss on terminal
+  - `web/src/components/JobHistory.tsx` — Card stack list with staggered entry animations, type icons, status pill badges, relative timestamps, download links, polling indicator dot
+  - `web/src/App.tsx` — 2-col desktop (history left, submit+status right) / 1-col mobile, sticky header with Zap icon, activeJobId state management
+  - Build: `tsc --noEmit` zero errors, `npm run build` → dist/ (23KB CSS, 342KB JS / 108KB gzipped)
 
 ## In Progress 🔄
-- Nothing — Gemini review fixes complete, ready for Phase 5
+- Nothing — Phase 5 complete, ready for Phase 6
 
 ## Next Up (Exact Steps — Do These In Order)
-
-### Phase 5: Frontend (Vasu)
-27. `web/` — Vite+React+TS scaffold (`npm create vite@latest`)
-28. `web/src/api/client.ts` — typed API client + SSE helper
-29. `web/src/components/JobSubmitForm.tsx` + CSS
-30. `web/src/components/JobStatus.tsx` + CSS (SSE-connected)
-31. `web/src/components/JobTable.tsx` + CSS (polling)
-32. `web/src/App.tsx` — routing between views
 
 ### Phase 6: Documentation + E2E
 33. `scripts/smoke-test.sh` — full E2E smoke test script
@@ -107,6 +112,11 @@ go build ./...          — both binaries compile clean
 | Config parsing | `caarlos0/env/v11` typed structs | Per project standards, no manual os.Getenv |
 | Metrics labels | GaugeVec with worker_id/job_type | Prevents metric overwrite when multiple mudra instances run |
 | NATS payload | No output_key in message | Processors compute their own output key; field was unused |
+| Frontend framework | Vite + React + TypeScript + SWC | Fast builds, strict TS, modern toolchain |
+| CSS framework | Tailwind v4 with @theme tokens | Design tokens as CSS custom properties, zero config file |
+| Animations | Framer Motion (spring physics) | AnimatePresence, layout animations, staggered lists |
+| Frontend architecture | SPA, no react-router | All 3 views on one page — simpler, no route overhead |
+| SSE error recovery | Fallback to single GET on disconnect | Ensures UI shows final state even if SSE drops |
 
 ---
 
@@ -122,6 +132,7 @@ go build ./...          — both binaries compile clean
 | 2026-03-01 | Antigravity | Full planning + PLAN.md + PROGRESS.md + CLAUDE.md | PLAN.md, PROGRESS.md, CLAUDE.md |
 | 2026-03-01 | Claude Code | TESTING.md + Phase 1-4 complete: skeleton, core packages, gateway, worker. 78 tests, 0 lint issues. | 30+ files (see Completed section) |
 | 2026-03-01 | Claude Code | Gemini review fixes: metrics GaugeVec, env/v11 config, mudra lifecycle tests, output_key cleanup, interface{} → any. 84 tests, 0 lint. | 7 files |
+| 2026-03-01 | Claude Code | Phase 5: Full Vasu frontend — API client, 3 hooks, 3 components, App layout. Tailwind v4, Framer Motion, lucide-react. tsc clean, build clean. | 11 web/ files |
 
 ---
 
@@ -148,7 +159,11 @@ internal/metrics/prometheus.go, prometheus_test.go
 internal/processor/processor.go, runner.go, upload.go
 internal/processor/overlay.go, transcode.go, extract.go
 internal/processor/processor_test.go, overlay_test.go, transcode_test.go, extract_test.go
-web/dist/index.html (placeholder)
+web/vite.config.ts, web/index.html, web/tsconfig.json, web/tsconfig.app.json
+web/src/index.css, web/src/main.tsx, web/src/App.tsx
+web/src/api/client.ts
+web/src/hooks/useJobSubmit.ts, useJobStream.ts, useJobList.ts
+web/src/components/JobSubmitForm.tsx, JobStatus.tsx, JobHistory.tsx
 scripts/testdata/sample.srt
 ```
 

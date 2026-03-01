@@ -214,6 +214,8 @@ linters:
 ---
 
 ## 6. TypeScript / React Standards (Vasu UI)
+> **Visual Design Spec**: See [docs/UI_SPEC.md](./UI_SPEC.md) for color tokens, component aesthetics, and animations.
+
 
 ### Strict TypeScript — No `any`, Ever
 ```json
