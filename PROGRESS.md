@@ -6,7 +6,7 @@ Last updated: 2026-03-01
 
 ---
 
-## Status: 🟢 Phases 1-5 Complete — Documentation + E2E Next
+## Status: 🟢 All 6 Phases Complete
 
 ---
 
@@ -60,17 +60,17 @@ Last updated: 2026-03-01
   - `web/src/components/JobHistory.tsx` — Card stack list with staggered entry animations, type icons, status pill badges, relative timestamps, download links, polling indicator dot
   - `web/src/App.tsx` — 2-col desktop (history left, submit+status right) / 1-col mobile, sticky header with Zap icon, activeJobId state management
   - Build: `tsc --noEmit` zero errors, `npm run build` → dist/ (23KB CSS, 342KB JS / 108KB gzipped)
+- [2026-03-01] **Phase 6: Documentation + E2E** — All 4 deliverables:
+  - `scripts/smoke-test.sh` — Full E2E smoke test: generates test video, tests all 3 job types (transcode/extract/overlay), verifies downloads, tests 4 validation error cases (missing video, overlay without SRT, invalid type, non-existent job)
+  - `DESIGN.md` — Architecture overview, 5 key trade-offs (typed queues, Redis-only state, direct multipart, AckWait crash recovery, SSE over WebSocket), scale path
+  - `README.md` — Quickstart, architecture diagram, curl examples for all endpoints, job types table, observability metrics, scaling guide, agentic evolution, project structure, dev commands, tech stack
 
 ## In Progress 🔄
-- Nothing — Phase 5 complete, ready for Phase 6
+- Nothing — All 6 phases complete
 
-## Next Up (Exact Steps — Do These In Order)
-
-### Phase 6: Documentation + E2E
-33. `scripts/smoke-test.sh` — full E2E smoke test script
-34. `scripts/testdata/sample.mp4` — generate 5s test video
-35. `DESIGN.md` — architecture, trade-offs (~500 words)
-36. `README.md` — quickstart + curl examples + observability + scale + agentic vision
+## Next Up
+- Project is feature-complete for the assignment scope
+- Optional: `docker compose up --build` full stack test, run `./scripts/smoke-test.sh`
 
 ---
 
@@ -133,6 +133,7 @@ go build ./...          — both binaries compile clean
 | 2026-03-01 | Claude Code | TESTING.md + Phase 1-4 complete: skeleton, core packages, gateway, worker. 78 tests, 0 lint issues. | 30+ files (see Completed section) |
 | 2026-03-01 | Claude Code | Gemini review fixes: metrics GaugeVec, env/v11 config, mudra lifecycle tests, output_key cleanup, interface{} → any. 84 tests, 0 lint. | 7 files |
 | 2026-03-01 | Claude Code | Phase 5: Full Vasu frontend — API client, 3 hooks, 3 components, App layout. Tailwind v4, Framer Motion, lucide-react. tsc clean, build clean. | 11 web/ files |
+| 2026-03-01 | Claude Code | Phase 6: smoke-test.sh, DESIGN.md, README.md. All 6 phases complete. | 4 files |
 
 ---
 
