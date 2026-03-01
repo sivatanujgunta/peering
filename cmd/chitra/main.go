@@ -28,6 +28,7 @@ type config struct {
 	MinIOSecret   string `env:"MINIO_SECRET_KEY"  envDefault:"minioadmin"`
 	MinIOBucket   string `env:"MINIO_BUCKET"      envDefault:"media-pipeline"`
 	MinIOUseSSL   bool   `env:"MINIO_USE_SSL"     envDefault:"false"`
+	MinIOPublic   string `env:"MINIO_PUBLIC_URL"`
 }
 
 func main() {
@@ -79,6 +80,7 @@ func run() error {
 		SecretKey: cfg.MinIOSecret,
 		Bucket:    cfg.MinIOBucket,
 		UseSSL:    cfg.MinIOUseSSL,
+		PublicEndpoint: cfg.MinIOPublic,
 	})
 	if err != nil {
 		return fmt.Errorf("run minio: %w", err)

@@ -1,18 +1,18 @@
-import { useState, useCallback, useRef } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { AnimatePresence, motion } from 'framer-motion';
 import {
-  Upload,
-  Film,
-  Subtitles,
-  Music,
   ChevronDown,
-  FileVideo,
   FileText,
-  X,
+  FileVideo,
+  Film,
   Loader2,
+  Music,
+  Subtitles,
+  Upload,
+  X,
 } from 'lucide-react';
-import { useJobSubmit } from '../hooks/useJobSubmit.ts';
+import { useCallback, useRef, useState } from 'react';
 import type { JobType } from '../api/client.ts';
+import { useJobSubmit } from '../hooks/useJobSubmit.ts';
 
 const JOB_TYPES: { type: JobType; label: string; desc: string; icon: typeof Film }[] = [
   { type: 'overlay', label: 'Overlay', desc: 'Burn subtitles into video', icon: Subtitles },
@@ -54,11 +54,28 @@ export default function JobSubmitForm({ onJobCreated }: Props) {
         formData.append('srt', srtFile);
       }
 
-      const filteredOptions = Object.fromEntries(
-        Object.entries(options).filter(([, v]) => v !== '')
-      );
-      if (Object.keys(filteredOptions).length > 0) {
-        formData.append('options', JSON.stringify(filteredOptions));
+      // Clean and cast options
+      const finalOptions: Record<string, any> = {};
+      const intFields = ['font_size', 'resolution', 'crf', 'channels', 'sample_rate'];
+      const floatFields = ['background_opacity'];
+
+      Object.entries(options).forEach(([key, value]) => {
+        if (value === '' || value === undefined) return;
+
+        if (intFields.includes(key)) {
+          const n = parseInt(value, 10);
+          if (!isNaN(n)) finalOptions[key] = n;
+        } else if (floatFields.includes(key)) {
+          const n = parseFloat(value);
+          if (!isNaN(n)) finalOptions[key] = n;
+        } else {
+          // Keep as string (font_color, position, etc.)
+          finalOptions[key] = value;
+        }
+      });
+
+      if (Object.keys(finalOptions).length > 0) {
+        formData.append('options', JSON.stringify(finalOptions));
       }
 
       const res = await submit(formData);
@@ -95,11 +112,10 @@ export default function JobSubmitForm({ onJobCreated }: Props) {
                 if (type !== 'overlay') setSrtFile(null);
                 setOptions({});
               }}
-              className={`relative flex flex-col items-center gap-1.5 p-4 rounded-xl border-2 transition-all cursor-pointer ${
-                jobType === type
-                  ? 'border-primary bg-primary/5 shadow-md'
-                  : 'border-border bg-card hover:border-primary/30 hover:shadow-sm'
-              }`}
+              className={`relative flex flex-col items-center gap-1.5 p-4 rounded-xl border-2 transition-all cursor-pointer ${jobType === type
+                ? 'border-primary bg-primary/5 shadow-md'
+                : 'border-border bg-card hover:border-primary/30 hover:shadow-sm'
+                }`}
             >
               <Icon
                 size={22}
@@ -123,13 +139,12 @@ export default function JobSubmitForm({ onJobCreated }: Props) {
           onDragLeave={() => setDragOver(false)}
           onDrop={handleDrop}
           onClick={() => fileInputRef.current?.click()}
-          className={`relative flex flex-col items-center justify-center gap-2 p-8 rounded-2xl border-2 border-dashed cursor-pointer transition-all ${
-            dragOver
-              ? 'border-primary bg-primary/5 shadow-[0_0_0_4px_rgba(99,102,241,0.1)]'
-              : videoFile
-                ? 'border-success/40 bg-success/5'
-                : 'border-border hover:border-primary/40 hover:bg-primary/[0.02]'
-          }`}
+          className={`relative flex flex-col items-center justify-center gap-2 p-8 rounded-2xl border-2 border-dashed cursor-pointer transition-all ${dragOver
+            ? 'border-primary bg-primary/5 shadow-[0_0_0_4px_rgba(99,102,241,0.1)]'
+            : videoFile
+              ? 'border-success/40 bg-success/5'
+              : 'border-border hover:border-primary/40 hover:bg-primary/[0.02]'
+            }`}
         >
           {videoFile ? (
             <div className="flex items-center gap-3">
@@ -185,11 +200,10 @@ export default function JobSubmitForm({ onJobCreated }: Props) {
             </label>
             <div
               onClick={() => srtInputRef.current?.click()}
-              className={`flex items-center gap-3 p-4 rounded-xl border-2 border-dashed cursor-pointer transition-all ${
-                srtFile
-                  ? 'border-success/40 bg-success/5'
-                  : 'border-border hover:border-primary/40'
-              }`}
+              className={`flex items-center gap-3 p-4 rounded-xl border-2 border-dashed cursor-pointer transition-all ${srtFile
+                ? 'border-success/40 bg-success/5'
+                : 'border-border hover:border-primary/40'
+                }`}
             >
               <FileText size={18} className={srtFile ? 'text-success' : 'text-muted'} />
               {srtFile ? (

@@ -1,0 +1,19 @@
+# Go
+bin/
+testdata/
+coverage.out
+
+# Frontend
+web/node_modules/
+web/dist/
+
+# Docker/Docker-Compose
+.docker/
+.env
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store

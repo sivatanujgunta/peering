@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"strings"
 
 	"github.com/sivatanujgunta/peering/internal/job"
 )
@@ -54,11 +55,20 @@ func (p *Overlay) Process(ctx context.Context, j *job.Job) error {
 	forceStyle := buildForceStyle(opts)
 
 	// Build ffmpeg args.
-	vf := fmt.Sprintf("subtitles=%s:force_style='%s'", srtPath, forceStyle)
+	// We use filename='%s' and escape single quotes to prevent filter parsing errors.
+	// We MUST escape commas in forceStyle because the subtitles filter uses commas as option separators.
+	escapedSrtPath := strings.ReplaceAll(srtPath, "'", "'\\\\''")
+	escapedSrtPath = strings.ReplaceAll(escapedSrtPath, ":", "\\\\:")
+	escapedStyle := strings.ReplaceAll(forceStyle, ",", "\\,")
+
+	vf := fmt.Sprintf("subtitles=filename='%s':force_style='%s'", escapedSrtPath, escapedStyle)
 	args := []string{
 		"-y",
 		"-i", inputPath,
 		"-vf", vf,
+		"-c:v", "libx264",
+		"-preset", "ultrafast",
+		"-c:a", "copy",
 		outputPath,
 	}
 
@@ -94,10 +104,16 @@ func buildForceStyle(opts job.OverlayOptions) string {
 
 	// Alignment.
 	alignment := 2
+	marginV := 20
 	if a, ok := PositionAlignment[opts.Position]; ok {
 		alignment = a
+		if opts.Position == "center" {
+			marginV = 0
+		}
 	}
 
-	return fmt.Sprintf("FontSize=%d,PrimaryColour=%s,BorderStyle=3,BackColour=%s,MarginV=20,Alignment=%d",
-		opts.FontSize, primaryColour, backColour, alignment)
+	// For BorderStyle 3 (Opaque Box), BackColour is the box background.
+	// We set Outline=1 to create the box padding and Shadow=0 to avoid artifacts.
+	return fmt.Sprintf("Fontname=DejaVu Sans,FontSize=%d,PrimaryColour=%s,BackColour=%s,BorderStyle=3,Outline=1,Shadow=0,MarginV=%d,Alignment=%d",
+		opts.FontSize, primaryColour, backColour, marginV, alignment)
 }

@@ -1,14 +1,14 @@
 services:
   nats:
     image: nats:2.10-alpine
-    command: ["--jetstream", "--store_dir=/data", "--http_port=8222"]
+    command: [ "--jetstream", "--store_dir=/data", "--http_port=8222" ]
     ports:
       - "4222:4222"
       - "8222:8222"
     volumes:
       - nats-data:/data
     healthcheck:
-      test: ["CMD", "wget", "--spider", "-q", "http://localhost:8222/healthz"]
+      test: [ "CMD", "wget", "--spider", "-q", "http://localhost:8222/healthz" ]
       interval: 5s
       timeout: 3s
       retries: 5
@@ -20,7 +20,7 @@ services:
     volumes:
       - redis-data:/data
     healthcheck:
-      test: ["CMD", "redis-cli", "ping"]
+      test: [ "CMD", "redis-cli", "ping" ]
       interval: 5s
       timeout: 3s
       retries: 5
@@ -37,7 +37,7 @@ services:
     volumes:
       - minio-data:/data
     healthcheck:
-      test: ["CMD", "mc", "ready", "local"]
+      test: [ "CMD", "mc", "ready", "local" ]
       interval: 5s
       timeout: 3s
       retries: 5
@@ -48,11 +48,7 @@ services:
       minio:
         condition: service_healthy
     entrypoint: >
-      /bin/sh -c "
-      mc alias set local http://minio:9000 minioadmin minioadmin &&
-      mc mb --ignore-existing local/media-pipeline &&
-      echo 'Bucket media-pipeline created'
-      "
+      /bin/sh -c " mc alias set local http://minio:9000 minioadmin minioadmin && mc mb --ignore-existing local/media-pipeline && echo 'Bucket media-pipeline created' "
 
   chitra:
     build:
@@ -69,6 +65,7 @@ services:
       MINIO_SECRET_KEY: "minioadmin"
       MINIO_BUCKET: "media-pipeline"
       MINIO_USE_SSL: "false"
+      MINIO_PUBLIC_URL: "localhost:9000"
       LOG_LEVEL: "info"
     depends_on:
       nats:

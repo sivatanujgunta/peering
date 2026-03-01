@@ -39,6 +39,7 @@ Last updated: 2026-03-01
   - `cmd/mudra/main_test.go` — Added 4 lifecycle tests: TestProcessMessage_Success, TestProcessMessage_Idempotency_AlreadyCompleted, TestProcessMessage_ProcessorError_NAKs, TestProcessMessage_BadJSON_NAKs
   - `internal/api/handlers.go` — Removed unused output_key from NATS publish payload, modernized interface{} → any
   - `cmd/mudra/main.go` — Removed unused OutputKey field from jobMessage struct
+  - **Docker Fix** — Updated `chitra.Dockerfile` and `mudra.Dockerfile` builder image to `golang:1.24-alpine` to match `go.mod`
 - [2026-03-01] **Vasu UI Spec (Phase 5 Prep)** — Trupeer.ai analysis + `docs/UI_SPEC.md` documented (Premium Soft-Tech aesthetics, Indigo accents, Marshmallow gradients)
 - [2026-03-01] **Phase 4: Mudra (Worker)** — All 3 processors + worker main:
   - `internal/processor/processor.go` — Processor interface, CommandRunner interface, Storage interface, FormatCodec map, NamedColorsBGR map, PositionAlignment map, OpacityToAlpha()
